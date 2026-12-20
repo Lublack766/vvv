@@ -1,0 +1,47 @@
+name: Compilar PKG para PS3
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      PS3DEV: /usr/local/ps3dev
+      PSL1GHT: /usr/local/ps3dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake bison flex gcc libelf-dev make texinfo libncurses5-dev patch python-is-python3 python3 subversion wget zlib1g-dev libtool libtool-bin libgmp3-dev pkg-config git curl bzip2 xz-utils
+
+      - name: Cache del toolchain de PS3 (tarda mucho la primera vez)
+        id: cache-ps3
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/ps3dev
+          key: ps3dev-toolchain-v1
+
+      - name: Compilar ps3toolchain (PSL1GHT)
+        if: steps.cache-ps3.outputs.cache-hit != 'true'
+        run: |
+          sudo mkdir -p $PS3DEV && sudo chown -R $USER $PS3DEV
+          git clone --depth 1 https://github.com/ps3dev/ps3toolchain.git
+          cd ps3toolchain
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          ./toolchain.sh
+
+      - name: Compilar el juego y crear el PKG
+        run: |
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          make pkg
+
+      - name: Subir PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: WobblyRally-PS3-PKG
+          path: "*.pkg"
