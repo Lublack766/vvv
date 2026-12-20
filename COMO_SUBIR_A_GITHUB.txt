@@ -1,0 +1,12 @@
+IMPORTANTE: GitHub NO sube carpetas ocultas (las que empiezan con punto) si arrastras archivos en la web.
+Por eso el workflow no aparecia.
+
+OPCION A (la mas facil, desde la web):
+ 1. Sube todos los archivos y carpetas visibles (source, host, Makefile, sfo.xml, ICON0.PNG, PIC1.PNG, pkgfiles, README.md).
+ 2. En el repositorio: Add file > Create new file.
+ 3. En el nombre escribe exactamente:  .github/workflows/build.yml
+    (al escribir las barras se crean las carpetas solas)
+ 4. Pega dentro el contenido de  build.yml.COPIA_DEL_WORKFLOW.txt  y pulsa Commit.
+ 5. Ve a la pestana Actions, elige "Compilar PKG para PS3" y pulsa Run workflow.
+
+OPCION B (git en el PC): git add -A  (incluye .github)  y git push.
